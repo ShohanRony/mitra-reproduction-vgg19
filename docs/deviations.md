@@ -55,7 +55,7 @@ commit; `provenance/file_timestamps.csv` records each result file's
 *original* filesystem modification time (September 2026) so the commit date
 is not mistaken for the measurement date.
 
-## 6. Matched-training control (arm b) and classwise ECE added post hoc
+## 5. Matched-training control (arm b) and classwise ECE added post hoc
 
 Arm (b) — unpruned model trained for the same total 200 epochs (160 + 40 at LR 0.001) as
 the pruned-and-recovered model — was not part of the original §2.3 reconstruction (see
@@ -73,7 +73,30 @@ existing seed1-3 data after the fact — the original runs were not designed wit
 in mind. See `docs/recovery_control_plan.md` for the analysis plan and
 `results/recovery_control_report.md` for the outcome.
 
-## 7. Corruption evaluation report for seed 1 alone is explicitly insufficient
+## 6. Recovery-control rerun used a fresh upstream clone, not the original checkout
+
+The `recovery-control` rerun (`results_rerun/seed{1,2,3}/`) points `external/rethinking-network-pruning`
+at a fresh clone of the upstream repository, checked out to the same pinned commit
+(`2ac473d70a09810df888e932bb394f225f9ed2d1`), rather than the original checkout used for
+`results/seed{1,2,3}/`. The original checkout has untracked `__pycache__/` folders left
+over from prior runs, which fails `run_experiment.py`'s own "unmodified upstream checkout"
+dirty-check — and that checkout lives outside this repository's working area, where it must
+not be modified. The fresh clone is byte-identical at the Python-source level (same pinned
+commit, same files); only filesystem-level build artifacts differ, and those are excluded
+from the fresh clone's provenance entirely since it was never run before being pinned.
+`run_experiment.py` and `src/metrics.py` hashes for both the fresh-clone rerun and the
+original working copy that produced `results/seed1-3` are recorded in
+`provenance/rerun_code_hashes.txt` and are identical.
+
+## 7. Automatic crash/resume logging for the recovery-control rerun
+
+`scripts/run_recovery_control.sh` logs every crash and resume attempt automatically to
+`results_rerun/resume_log.csv` (timestamp, seed, exit code, last completed epoch file). This
+entry will be updated with a summary of that log's contents once the full 3-seed rerun has
+completed. [Placeholder — to be filled in after the run finishes; see
+`results_rerun/resume_log.csv` directly for the live record in the meantime.]
+
+## 8. Corruption evaluation report for seed 1 alone is explicitly insufficient
 
 `results/seed1/corruption_eval_report.md` is a single-seed report generated
 before seeds 2 and 3 completed; it is retained for provenance but
