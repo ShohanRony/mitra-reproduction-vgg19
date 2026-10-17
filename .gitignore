@@ -7,6 +7,10 @@ results/**/checkpoints/
 results/**/predictions/
 results_rerun/**/checkpoints/
 results_rerun/**/predictions/
+# results_rerun itself is a symlink to a machine-specific path (see
+# docs/recovery_control_plan.md) -- never commit the symlink; use
+# git add -f for the specific small files under it that should be tracked.
+results_rerun
 *.pt
 *.pth
 checkpoints/
