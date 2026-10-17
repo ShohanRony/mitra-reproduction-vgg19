@@ -1,0 +1,14 @@
+# Recorded before running recovery-control arm (Step 0 / recovery-control branch)
+branch: recovery-control
+git_HEAD: 9493f4b8a04fc1dc1d5f7c46917e7c263d461549
+recorded_utc: 2026-10-17T17:28:57Z
+
+run_experiment.py sha256 (this clone): 9a81487400031198d37cbb0af805a9a4930e4cf8356a3e593aee374e5d8de7a3
+src/metrics.py    sha256 (this clone): 737d94d83563dfa99ff759e8b5b7c44e148f843f0963de24cc296d96e81ad044
+
+run_experiment.py sha256 (/home/shohan/research/mitra-reproduction, original working copy): 9a81487400031198d37cbb0af805a9a4930e4cf8356a3e593aee374e5d8de7a3
+src/metrics.py    sha256 (/home/shohan/research/mitra-reproduction, original working copy): 737d94d83563dfa99ff759e8b5b7c44e148f843f0963de24cc296d96e81ad044
+
+Comparison: IDENTICAL in both files. The code that will produce the recovery-control
+(arm b) rerun is byte-identical to the code present in the original working directory
+that produced results/seed1-3. No diff to show.

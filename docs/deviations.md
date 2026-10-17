@@ -55,7 +55,25 @@ commit; `provenance/file_timestamps.csv` records each result file's
 *original* filesystem modification time (September 2026) so the commit date
 is not mistaken for the measurement date.
 
-## 5. Corruption evaluation report for seed 1 alone is explicitly insufficient
+## 6. Matched-training control (arm b) and classwise ECE added post hoc
+
+Arm (b) — unpruned model trained for the same total 200 epochs (160 + 40 at LR 0.001) as
+the pruned-and-recovered model — was not part of the original §2.3 reconstruction (see
+item 2 above). It was added later, in the `recovery-control` branch, specifically to test
+whether the clean-ECE gap reported in §2.3/`results/cross_seed_report.md` is attributable
+to pruning or to the extra 40 epochs of training alone.
+
+Classwise ECE (one-vs-rest, equal-mass, 10 bins, mean over 10 classes) was also not
+computed in the original reconstruction, which only reported aggregate top-label ECE. It
+was added in the same `recovery-control` branch, computed from the already-saved
+per-example predictions (`scripts/classwise_ece.py`), without retraining.
+
+Both additions are logged here because they change what can be concluded from the
+existing seed1-3 data after the fact — the original runs were not designed with either
+in mind. See `docs/recovery_control_plan.md` for the analysis plan and
+`results/recovery_control_report.md` for the outcome.
+
+## 7. Corruption evaluation report for seed 1 alone is explicitly insufficient
 
 `results/seed1/corruption_eval_report.md` is a single-seed report generated
 before seeds 2 and 3 completed; it is retained for provenance but

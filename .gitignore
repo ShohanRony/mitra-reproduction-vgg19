@@ -5,6 +5,8 @@ data/
 external/
 results/**/checkpoints/
 results/**/predictions/
+results_rerun/**/checkpoints/
+results_rerun/**/predictions/
 *.pt
 *.pth
 checkpoints/
