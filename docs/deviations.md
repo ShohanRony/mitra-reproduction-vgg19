@@ -96,6 +96,19 @@ entry will be updated with a summary of that log's contents once the full 3-seed
 completed. [Placeholder — to be filled in after the run finishes; see
 `results_rerun/resume_log.csv` directly for the live record in the meantime.]
 
+## 8a. 2026-10-19: seed 2 interrupted by a clean machine shutdown, resumed
+
+The host machine was powered off (clean `systemd-poweroff`, not a crash, suspend, or
+OOM-kill — confirmed via `journalctl -b -1`) while seed 2 was mid-baseline, killing
+`run_recovery_control.sh`/`run_experiment.py` outright. On the subsequent boot, the
+external drive backing `results_rerun/` (via symlink) was not auto-remounted, so
+`results_rerun/` was briefly a dangling symlink; it was manually remounted
+(`udisksctl mount -b /dev/nvme0n1p3`) before diagnosis could continue. No files in
+`results_rerun/`, `results/seed1-3`, or the training/analysis scripts were modified.
+Seed 1 was already complete (all 3 arms) and was skipped on restart. Seed 2 was
+resumed via `run_experiment.py ... --resume` from baseline epoch 41/160 (last
+checkpointed epoch before the shutdown). No code bug was involved.
+
 ## 8. Corruption evaluation report for seed 1 alone is explicitly insufficient
 
 `results/seed1/corruption_eval_report.md` is a single-seed report generated
