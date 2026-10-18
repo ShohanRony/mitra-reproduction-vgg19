@@ -20,6 +20,17 @@ LOG="results_rerun/train.log"
 RESUME_LOG="results_rerun/resume_log.csv"
 MIN_FREE_KB=$((2 * 1024 * 1024))  # 2GB
 MAX_RETRIES=3
+CLEAN_UPSTREAM=/home/shohan/green-ai-research/publish/_external_clean/rethinking-network-pruning
+
+clean_upstream_pycache() {
+  # Our own clone, our own import side-effect -- never the forbidden original.
+  # Must run before every single invocation, not just once per seed: the
+  # previous invocation's own import dirties it again on exit, so a resumed
+  # or retried run would otherwise always fail run_experiment.py's own
+  # "unmodified upstream checkout" check.
+  find "$CLEAN_UPSTREAM" -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null
+  true
+}
 
 log() { echo "[$(date -u +%FT%TZ)] $*" | tee -a "$LOG"; }
 
@@ -100,8 +111,14 @@ for seed in 1 2 3; do
 
   wait_for_other_run_experiment
 
+  if seed_is_completed "$OUT"; then
+    log "seed $seed completed while we were waiting for the other process -- skipping, not resuming a finished run."
+    continue
+  fi
+
   attempt=0
   while true; do
+    clean_upstream_pycache
     args=(run_experiment.py
       --upstream external/rethinking-network-pruning
       --upstream-revision 2ac473d70a09810df888e932bb394f225f9ed2d1
