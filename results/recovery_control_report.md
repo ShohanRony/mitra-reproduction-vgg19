@@ -13,7 +13,7 @@ Generated automatically by `scripts/analyze_recovery_control.py`. Exploratory, 3
 | 3 | baseline | True | 0.0 | None |
 | 3 | pruned30_recovered | True | 0.0 | None |
 
-Note: seed(s) [1] were resumed at least once after a crash (see results_rerun/resume_log.csv) -- resumed seeds may differ slightly from a single uninterrupted run due to RNG-state granularity at the resume boundary.
+Note: seed(s) [2] were resumed at least once after an interruption (see results_rerun/resume_log.csv) -- resumed seeds may differ slightly from a single uninterrupted run due to RNG-state granularity at the resume boundary. Seed 2 was resumed once: baseline phase, epoch 41, after a clean systemd-poweroff on 2026-10-19 (not a crash/OOM/suspend) -- see docs/deviations.md item 8a.
 
 
 ## Per-seed differences, clean metrics

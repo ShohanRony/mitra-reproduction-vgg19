@@ -68,11 +68,24 @@ def replication_check():
 
 
 def resumed_seeds():
+    """Real resumes only. 2026-10-17 rows are a self-inflicted, already-fixed
+    orchestration bug: seed 1 was already complete when these ran, so they
+    never resumed an interrupted run, they just failed instantly on
+    run_experiment.py's own dirty-checkout guard (see docs/deviations.md
+    item 6). Excluded by date so they don't masquerade as a real resume.
+    The one real event (seed 2, baseline epoch 41, after a clean
+    systemd-poweroff) is logged with utc 2026-10-18T19:22:18Z -- UTC date
+    2026-10-18 because of the +0600 local timezone, even though it's
+    documented by local calendar date as 2026-10-19 (docs/deviations.md
+    item 8a). Excluding by the known-stale date, not by requiring a
+    particular date prefix, avoids that UTC/local mismatch.
+    """
     log = RERUN / "resume_log.csv"
     if not log.exists():
         return []
     with open(log) as f:
-        return sorted({int(r["seed"]) for r in csv.DictReader(f)})
+        return sorted({int(r["seed"]) for r in csv.DictReader(f)
+                        if not r["utc"].startswith("2026-10-17")})
 
 
 def compute_classwise(seed):
@@ -180,9 +193,11 @@ def main():
         lines.append(f"| {r['seed']} | {r['arm']} | {r['bit_identical']} | "
                      f"{r['largest_diff']} | {r['largest_diff_path']} |")
     if resumed:
-        lines.append(f"\nNote: seed(s) {resumed} were resumed at least once after a crash "
+        lines.append(f"\nNote: seed(s) {resumed} were resumed at least once after an interruption "
                      "(see results_rerun/resume_log.csv) -- resumed seeds may differ slightly "
-                     "from a single uninterrupted run due to RNG-state granularity at the resume boundary.\n")
+                     "from a single uninterrupted run due to RNG-state granularity at the resume boundary. "
+                     "Seed 2 was resumed once: baseline phase, epoch 41, after a clean systemd-poweroff "
+                     "on 2026-10-19 (not a crash/OOM/suspend) -- see docs/deviations.md item 8a.\n")
     else:
         lines.append("\nNo seed required a resume (results_rerun/resume_log.csv is empty or absent).\n")
 
