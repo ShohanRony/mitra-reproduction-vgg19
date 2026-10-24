@@ -115,3 +115,35 @@ checkpointed epoch before the shutdown). No code bug was involved.
 before seeds 2 and 3 completed; it is retained for provenance but
 `results/cross_seed_report.md` explicitly states that single-seed report was
 "insufficient" for any directional claim, and is the authoritative summary.
+
+## 9. 2026-10-24: `pruned30_recovered` repeat diagnostic for seed 1 (diagnostic, not part of the main analysis)
+
+Ran `scripts/diag_repeat_seed1.sh`, which stages `checkpoints/baseline_last.pt` and
+`manifest.json` for seed 1 twice into `repeatA`/`repeatB` on the external drive
+(`/media/shohan/76A0A683A0A64987/mitra_diag_repeats/`) and resumes with
+`--seed 1 --resume` (no `--recovery-control`, no `--cifar-c`), so the baseline loop is a
+no-op and only `pruned30_recovered` (pruning + 40 recovery epochs) runs fresh each time.
+Purpose: check whether the pipeline reproduces its own `pruned30_recovered` numbers
+bit-for-bit when restarted from the same checkpoint, independent of the separate
+recovery-control rerun already covered in item 6 above.
+
+Staging source: the true original seed 1 run,
+`/home/shohan/research/mitra-reproduction/results/seed1/` (checkpoint + manifest),
+copied read-only, SHA-256 verified identical to the source before and after copying for
+both `repeatA` and `repeatB`. Nothing in that source directory, `results/`, or
+`results_rerun/` was modified, moved, or deleted.
+
+Guard check: before launching the real runs, `--preflight-only --resume` was used against
+`repeatA`'s staged manifest to test `run_experiment.py`'s resume guard cheaply (one
+forward/backward pass, no epoch loop, no checkpoint write) without committing to the full
+run. The original's manifest (`recovery_control: false`) was accepted by the guard without
+`--recovery-control` — **Path A**, no fallback needed. (For reference: staging from
+`results_rerun/seed1`'s manifest instead, which was produced *with*
+`--recovery-control`, was tried first and rejected with
+`RuntimeError: Cannot resume with different configuration or upstream source`, because its
+`configuration.recovery_control` is `true`. That rejected stage was kept, renamed to
+`repeatA_rejected_stage`, rather than deleted or reused.)
+
+Result and comparison across original / `results_rerun` / `repeatA` / `repeatB` are in
+`results/diag_repeat_seed1.md`. This diagnostic does not change, and is not part of, the
+main §2.3 reconstruction or the recovery-control analysis in item 5/6 above.
